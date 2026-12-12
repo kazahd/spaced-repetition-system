@@ -31,6 +31,10 @@
         box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         margin-bottom: 20px
       ">
+        <p v-if="currentCard.deck_title" class="review-deck-title">
+          Колода: {{ currentCard.deck_title }}
+        </p>
+
         <!-- ★ ВОПРОС с поддержкой переносов ★ -->
         <h2 style="margin: 0 0 20px 0; font-size: 24px; white-space: pre-wrap;">
           {{ currentCard.question }}
@@ -40,6 +44,7 @@
         <div v-if="!showAnswer">
           <textarea
             v-model="userAnswer"
+            @keydown.tab.exact.prevent="insertTab"
             placeholder="Введите ваш ответ..."
             rows="4"
             style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; resize: vertical"
@@ -152,6 +157,12 @@ const loadDueCards = async () => {
   }
 }
 
+const insertTab = (event) => {
+  const textarea = event.currentTarget
+  textarea.setRangeText('\t', textarea.selectionStart, textarea.selectionEnd, 'end')
+  userAnswer.value = textarea.value
+}
+
 const checkAnswer = () => {
   showAnswer.value = true
 }
@@ -179,3 +190,12 @@ const submitReview = async (quality) => {
   }
 }
 </script>
+
+<style scoped>
+.review-deck-title {
+  margin: 0 0 12px;
+  color: #555;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+</style>

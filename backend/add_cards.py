@@ -14,20 +14,16 @@ from datetime import date
 # ============================================================
 
 USERNAME = "gaben"
-DECK_TITLE = "SQL"
+DECK_TITLE = "Python"
 
 NEW_CARDS = [
     {
-        "question": "Что такое вычисляемое поле в SQL? Как его создать?",
-        "answer": "Поле, значение которого не хранится в таблице, а вычисляется в запросе.\nSELECT name, price * quantity AS total FROM order_items;\ntotal — вычисляемое поле, его нет в таблице."
+        "question": "Как перебирать элементы коллекции вместе с их номерами, не заводя отдельный счётчик?",
+        "answer": "Использовать enumerate(): она выдаёт пары (номер, элемент). По умолчанию нумерация начинается с нуля, начальный номер можно задать:\nfor index, name in enumerate(['Ada', 'Guido'], start=1):\n    print(index, name)"
     },
     {
-        "question": "Что делают CONCAT() и CONCAT_WS()?",
-        "answer": "CONCAT(a, b, c) — склеивает значения в строку.\nCONCAT_WS(sep, a, b, c) — склеивает с разделителем sep.\nПример: CONCAT_WS('-', '2025', '01', '15') → '2025-01-15'.\nВ PostgreSQL также работает || для конкатенации."
-    },
-    {
-        "question": "Что будет, если в математическом выражении есть NULL?",
-        "answer": "Результат всего выражения — NULL. NULL + 5 = NULL, NULL * 0 = NULL.\nЭто не 0 и не ошибка."
+        "question": "Как создать итератор, который вызывает функцию до тех пор, пока она не вернёт стоп-значение?",
+        "answer": "Передать в iter() функцию и стоп-значение: iter(callable, sentinel). Например, iter(file.readline, '') выдаёт строки файла до конца: readline() возвращает пустую строку '' при достижении конца файла."
     },
 ]
 
@@ -60,23 +56,50 @@ def main():
             print(f"  - {d.title}")
         return
 
+    # Move these cards from SQL if they were added there by mistake.
+    source_deck = db.query(Deck).filter(
+        Deck.owner_id == user.id,
+        Deck.title == "SQL"
+    ).first()
+    source_cards = []
+    if source_deck:
+        questions = [card_data["question"] for card_data in NEW_CARDS]
+        source_cards = db.query(Card).filter(
+            Card.deck_id == source_deck.id,
+            Card.question.in_(questions)
+        ).all()
+
+    existing_questions = {
+        question for (question,) in db.query(Card.question).filter(
+            Card.deck_id == deck.id
+        ).all()
+    }
     added = 0
     for card_data in NEW_CARDS:
-        card = Card(
-            question=card_data["question"],
-            answer=card_data["answer"],
-            deck_id=deck.id,
-            repetitions=0,
-            interval=1,
-            ease_factor=2.5,
-            next_review=date.today(),
-            is_active=True
+        if card_data["question"] in existing_questions:
+            continue
+        card = next(
+            (c for c in source_cards if c.question == card_data["question"]),
+            None
         )
-        db.add(card)
+        if card:
+            card.deck_id = deck.id
+        else:
+            card = Card(
+                question=card_data["question"],
+                answer=card_data["answer"],
+                deck_id=deck.id,
+                repetitions=0,
+                interval=1,
+                ease_factor=2.5,
+                next_review=date.today(),
+                is_active=True
+            )
+            db.add(card)
         added += 1
 
     db.commit()
-    print(f"➕ Добавлено карточек: {added}")
+    print(f"➕ Добавлено или перенесено карточек: {added}")
     print(f"Колода: {deck.title}")
 
     total = db.query(Card).filter(Card.deck_id == deck.id).count()

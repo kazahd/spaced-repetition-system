@@ -1,193 +1,137 @@
 # Spaced Repetition System
 
-Веб-приложение для интервального повторения знаний с использованием алгоритма SM-2 (SuperMemo 2). Позволяет создавать колоды карточек, проходить сессии повторения, отслеживать статистику и управлять пользователями через административную панель.
+Веб-приложение для интервального повторения знаний по алгоритму SM-2. В проекте используются FastAPI, PostgreSQL, Vue 3, Pinia и Vuetify.
 
-**Стек:** Python, FastAPI, PostgreSQL, Vue 3, Pinia, Vuetify.
+## Перенос проекта на другой компьютер с Windows
 
----
+Проект переносится как исходный код. Python-окружение и установленные npm-пакеты создаются заново на каждом компьютере. База данных переносится отдельно, только если нужно сохранить пользователей, колоды, карточки и историю повторений.
 
-## Требования
+### 1. Передай папку проекта
 
-Перед запуском убедитесь, что на компьютере установлены:
+Сначала реши, какая версия проекта нужна на новом компьютере.
 
-- **Python 3.11+**
-- **Node.js** (рекомендуется LTS-версия)
-- **PostgreSQL** (запущенный сервер)
-- **Git**
+- Чтобы перенести именно текущую рабочую версию с этого компьютера, скопируй всю папку проекта на флешку или в облако, затем скопируй её на новый компьютер.
+- Чтобы скачать проект с GitHub, открой [репозиторий](https://github.com/kazahd/spaced-repetition-system), выбери **Code → Download ZIP**, скачай и распакуй архив. ZIP содержит только опубликованные изменения. Незакоммиченные изменения с другого компьютера туда не входят.
 
----
+Помести проект в обычную папку, например `C:\projects\spaced-repetition-system`. Не запускай его прямо из ZIP-архива или с флешки.
 
-## Инструкция по запуску
+При переносе рабочей папки можно не копировать `backend\venv` и `frontend\node_modules`. Это локальные папки установленных зависимостей, их следует создать заново по инструкции ниже. Файл `backend\.env` тоже настрой на новом компьютере заново, так как пароль и адрес локальной базы данных у каждого компьютера свои. Не публикуй этот файл в GitHub.
 
-### Шаг 1. Клонировать репозиторий
+### 2. Установи программы
 
-```bash
-git clone https://github.com/твой-ник/spaced-repetition-system.git
-cd spaced-repetition-system
+На новом компьютере установи:
+
+- **Python 3.12** для Windows. Во время установки отметь **Add Python to PATH**. [Скачать Python](https://www.python.org/downloads/windows/).
+- **Node.js 24 LTS** для Windows. Установщик включает npm. [Скачать Node.js](https://nodejs.org/en/download/).
+- **PostgreSQL** и **pgAdmin 4**. [Скачать PostgreSQL для Windows](https://www.postgresql.org/download/windows/).
+
+После установки Python и Node.js закрой и снова открой PowerShell. Проверь команды:
+
+```powershell
+py -3.12 --version
+node --version
+npm.cmd --version
 ```
 
-### Шаг 2. Настроить базу данных
+Все три команды должны вывести номер версии. Если команда `py -3.12` не найдена, установи Python 3.12 и при установке включи добавление Python в PATH.
 
-1. Откройте **pgAdmin** (или `psql`) и создайте базу данных:
+### 3. Создай базу данных
 
-   ```sql
-   CREATE DATABASE spaced_repetition_db;
-   ```
+Запусти PostgreSQL. Открой pgAdmin и подключись к серверу, используя пароль `postgres`, который был задан при установке.
 
-2. В папке `backend/` скопируйте файл `.env.example` в `.env`:
-
-   ```cmd
-   cd backend
-   copy .env.example .env
-   ```
-
-3. Откройте `.env` и впишите свой пароль от PostgreSQL:
-
-   ```env
-   DATABASE_URL=postgresql://postgres:ВАШ_ПАРОЛЬ@localhost:5432/spaced_repetition_db
-   SECRET_KEY=change_me_to_something_secret
-   ALGORITHM=HS256
-   ACCESS_TOKEN_EXPIRE_MINUTES=10080
-   ```
-
-   > **Важно:** замените `ВАШ_ПАРОЛЬ` на реальный пароль пользователя `postgres`.
-
----
-
-### Шаг 3. Установить зависимости бэкенда
-
-```cmd
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-> **Для macOS/Linux:** активация venv выполняется командой `source venv/bin/activate`.
-
----
-
-### Шаг 4. Установить зависимости фронтенда
-
-Откройте **новый терминал** (не закрывая первый) и выполните:
-
-```cmd
-cd frontend
-npm install
-```
-
----
-
-## Запуск приложения
-
-### Быстрый запуск (рекомендуется)
-
-После первичной настройки (шаги 1–4) для запуска достаточно:
-
-1. Убедитесь, что **PostgreSQL запущен**.
-2. Дважды кликните файл **`start_all.bat`** в корне проекта.
-3. Откроются два свёрнутых окна (Backend и Frontend), а браузер автоматически откроет `http://localhost:5173`.
-
-Для остановки — закройте окна **Backend** и **Frontend** или запустите `stop_all.bat`.
-
----
-
-### Ручной запуск (если `start_all.bat` не работает)
-
-#### 1. Запуск бэкенда (FastAPI)
-
-Откройте терминал и перейдите в папку `backend`:
-
-```cmd
-cd backend
-venv\Scripts\activate
-python -m uvicorn app.main:app --reload
-```
-
-**Результат:** сервер запустится на `http://127.0.0.1:8000`.
-
-**Проверка:** откройте в браузере `http://127.0.0.1:8000/docs` — должна открыться документация Swagger.
-
-#### 2. Запуск фронтенда (Vue.js)
-
-Откройте **новый** терминал (бэкенд остаётся запущенным в первом) и перейдите в папку `frontend`:
-
-```cmd
-cd frontend
-npm run dev
-```
-
-**Результат:** фронтенд запустится на `http://localhost:5173`.
-
-**Проверка:** откройте в браузере `http://localhost:5173` — должна открыться страница входа.
-
----
-
-## Если что-то не работает
-
-| Проблема | Решение |
-|----------|---------|
-| `uvicorn not found` | Не активирован venv или не установлены зависимости → `venv\Scripts\activate` → `pip install -r requirements.txt` |
-| `npm not found` | Node.js не установлен → скачать с [nodejs.org](https://nodejs.org) |
-| `ModuleNotFoundError: No module named 'app'` | Не та папка → убедитесь, что вы в `backend/` |
-| `pydantic_settings` не найден | `pip install pydantic-settings` |
-| `ModuleNotFoundError: No module named 'jose'` | `pip install python-jose[cryptography]` |
-| Порт 8000 занят | Остановить процесс или сменить порт: `python -m uvicorn app.main:app --reload --port 8001` |
-| CORS ошибка | Проверьте, что бэкенд запущен и в `main.py` есть `allow_origins=["http://localhost:5173"]` |
-| Ошибка подключения к БД | Проверьте `.env` (пароль от PostgreSQL) и что сервер БД запущен |
-| `password cannot be longer than 72 bytes` | Конфликт `bcrypt`/`passlib` → `pip install bcrypt==4.0.1 passlib==1.7.4` |
-
----
-
-## Остановка приложения
-
-| Компонент | Действие |
-|-----------|----------|
-| Бэкенд | `Ctrl + C` в терминале |
-| Фронтенд | `Ctrl + C` в терминале |
-| Выйти из venv | `deactivate` |
-| Все процессы сразу | Запустить `stop_all.bat` |
-
----
-
-## Структура проекта
-
-```
-spaced-repetition-system/
-├── backend/              # FastAPI-приложение
-│   ├── app/
-│   │   ├── api/          # REST API-маршруты
-│   │   ├── core/         # Конфигурация и зависимости
-│   │   ├── db/           # Подключение к БД
-│   │   ├── models/       # SQLAlchemy-модели
-│   │   ├── schemas/      # Pydantic-схемы
-│   │   ├── services/     # Бизнес-логика (SM-2)
-│   │   └── utils/        # Хеширование, JWT
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/             # Vue 3-приложение
-│   ├── src/
-│   │   ├── api/          # Axios-клиент
-│   │   ├── stores/       # Pinia-хранилища
-│   │   ├── views/        # Страницы
-│   │   └── router/       # Маршрутизация
-│   └── package.json
-├── start_all.bat         # Запуск всего приложения
-├── stop_all.bat          # Остановка приложения
-└── README.md
-```
-
----
-
-## После запуска
-
-Откройте `http://localhost:5173` и зарегистрируйте нового пользователя или войдите под существующей учётной записью.
-
-Для получения прав администратора (роль `ADMIN`) обратитесь к инструкции по настройке или выполните SQL-запрос:
+Если нужна пустая база, в pgAdmin открой **Tools → Query Tool** для базы `postgres`, выполни запрос и нажми **F5**:
 
 ```sql
-UPDATE users SET role = 'ADMIN' WHERE username = 'ваш_логин';
-```
+CREATE DATABASE spaced_repetition_db;
 ```
 
----
+Если база уже существует, используй её. Если нужно восстановить резервную копию, сначала подготовь пустую базу и выполни шаги в разделе «Перенос данных» ниже.
+
+### 4. Настрой подключение приложения к PostgreSQL
+
+Открой PowerShell в корневой папке проекта. В Проводнике для этого открой папку проекта, щёлкни по адресной строке, напиши `powershell` и нажми Enter.
+
+Создай файл настроек и открой его:
+
+```powershell
+Copy-Item .\backend\.env.example .\backend\.env
+notepad .\backend\.env
+```
+
+В `DATABASE_URL` замени `your_password` на пароль PostgreSQL. Остальной адрес оставь без изменений. Задай собственную длинную случайную строку для `SECRET_KEY`. Сохрани файл и закрой Блокнот.
+
+Пример настроек:
+
+```env
+DATABASE_URL=postgresql+psycopg2://postgres:your_password@localhost:5432/spaced_repetition_db
+SECRET_KEY=replace_with_a_long_random_secret
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=10080
+```
+
+Если пароль содержит символы `@`, `#`, `%`, `/` или пробел, их нужно URL-кодировать. Для первого запуска проще задать пароль PostgreSQL без этих символов.
+
+### 5. Установи зависимости проекта
+
+В том же PowerShell, из корневой папки проекта, выполни команды по очереди:
+
+```powershell
+py -3.12 -m venv .\backend\venv
+.\backend\venv\Scripts\python.exe -m pip install -r .\backend\requirements.txt
+npm.cmd --prefix .\frontend install
+```
+
+Первую команду нужно выполнить один раз на каждом компьютере. Уведомление pip о новой версии можно пропустить. Если `npm install` завершился строкой `added ... packages`, установка фронтенда прошла.
+
+### 6. Запусти приложение
+
+Убедись, что служба PostgreSQL запущена. В корневой папке проекта дважды нажми `start_all.bat`. Должны открыться окна **Backend** и **Frontend**. При первом запуске приложение создаст таблицы в выбранной базе.
+
+Открой в браузере:
+
+- приложение — [http://localhost:5173](http://localhost:5173)
+- проверку API — [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs)
+
+Окна Backend и Frontend оставляй открытыми, пока пользуешься приложением. Для остановки нажми `Ctrl+C` в каждом окне или закрой их.
+
+### 7. Перенос пользователей, карточек и прогресса
+
+Копирование папки проекта не переносит данные PostgreSQL. Чтобы сохранить данные, создай резервную копию на старом компьютере через pgAdmin:
+
+1. Выбери базу `spaced_repetition_db`, нажми правой кнопкой и выбери **Backup...**.
+2. Укажи имя файла, например `spaced_repetition_db.backup`, и формат **Custom**.
+3. Перенеси файл на новый компьютер.
+4. На новом компьютере создай пустую базу `spaced_repetition_db` через pgAdmin.
+5. Нажми на неё правой кнопкой, выбери **Restore...**, укажи файл резервной копии и нажми **Restore**.
+6. После успешного восстановления запускай приложение.
+
+Восстанавливай копию в отдельную пустую базу до работы с ней. Не перезаписывай нужную базу без резервной копии.
+
+## Если что-то не запускается
+
+- **`No module named venv`** — проверь Python командой `py -3.12 --version`. Установи Python 3.12 с python.org и включи **Add Python to PATH**, затем открой новое окно PowerShell и повтори установку виртуального окружения.
+- **`npm ci` сообщает о несовпадающем lock-файле** — выполни `npm.cmd --prefix .\frontend install`. Эта команда устанавливает пакеты и обновляет lock-файл в локальной копии.
+- **`No module named 'psycopg'`** — проверь, что в `backend\.env` URL начинается с `postgresql+psycopg2://`, затем переустанови зависимости командой `.\backend\venv\Scripts\python.exe -m pip install -r .\backend\requirements.txt`.
+- **`password authentication failed`** — пароль в `backend\.env` не совпадает с паролем PostgreSQL.
+- **`database "spaced_repetition_db" does not exist`** — создай базу в pgAdmin или проверь имя базы в `DATABASE_URL`.
+- **Браузер показывает `ERR_CONNECTION_REFUSED` на порту 5173** — проверь окно **Frontend**. Если оно сообщает, что `npm` не найден или нет модулей, установи Node.js и выполни `npm.cmd --prefix .\frontend install`.
+- **Порт 8001 уже занят** — сначала проверь [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs). Если API уже отвечает, второй экземпляр Backend запускать не надо.
+
+## Запуск вручную
+
+Если нужно увидеть ошибки непосредственно в PowerShell, открой два окна.
+
+В первом окне:
+
+```powershell
+Set-Location .\backend
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8001
+```
+
+Во втором, из корневой папки проекта:
+
+```powershell
+npm.cmd --prefix .\frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Открой [http://localhost:5173](http://localhost:5173). Остановить каждый сервер можно клавишами `Ctrl+C` в соответствующем окне.

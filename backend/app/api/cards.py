@@ -12,7 +12,8 @@ from app.models.user import User
 
 from app.schemas.card import (
     CardCreate,
-    CardResponse
+    CardResponse,
+    DueCardResponse
 )
 
 from app.core.dependencies import get_current_user
@@ -63,13 +64,13 @@ def create_card(
 
     return card
 
-@router.get("/due")
+@router.get("/due", response_model=list[DueCardResponse])
 def get_due_cards(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     cards = (
-        db.query(Card)
+        db.query(Card, Deck.title)
         .join(Card.deck)
         .filter(
             Deck.owner_id == current_user.id,
@@ -83,7 +84,13 @@ def get_due_cards(
         .all()
     )
 
-    return cards
+    return [
+        DueCardResponse(
+            **CardResponse.model_validate(card).model_dump(),
+            deck_title=deck_title
+        )
+        for card, deck_title in cards
+    ]
 
 @router.get("/{deck_id}", response_model=list[CardResponse])
 def get_cards(

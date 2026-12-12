@@ -25,3 +25,7 @@ class CardResponse(BaseModel):
     is_active: bool
     class Config:
         from_attributes = True
+
+
+class DueCardResponse(CardResponse):
+    deck_title: str
